@@ -1,0 +1,9 @@
+{
+  "name": "codex-usage-monitor-workspace",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"extension/test/*.test.js\"",
+    "build": "./scripts/build-vsix.sh",
+    "typecheck": "node scripts/typecheck.js"
+  }
+}

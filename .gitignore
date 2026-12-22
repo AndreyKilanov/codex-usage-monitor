@@ -1,0 +1,9 @@
+.DS_Store
+dist/
+*.vsix
+node_modules/
+*.tmp
+
+# Local configuration and notes
+.env
+dev_plan/

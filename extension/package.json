@@ -1,0 +1,203 @@
+{
+  "name": "codex-usage-monitor",
+  "displayName": "Codex Usage Monitor",
+  "description": "Codex account limits and local token usage by day, model and project. Unofficial. Русский / English.",
+  "version": "0.1.2",
+  "publisher": "andreykilanov",
+  "license": "MIT",
+  "icon": "icon.png",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "codex",
+    "chatgpt",
+    "usage",
+    "limits",
+    "rate limit",
+    "quota",
+    "tokens",
+    "token usage",
+    "status bar",
+    "monitor",
+    "antigravity",
+    "cursor",
+    "лимиты",
+    "токены"
+  ],
+  "galleryBanner": {
+    "color": "#24202a",
+    "theme": "dark"
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./src/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "codexUsage.open",
+        "title": "%command.open.title%"
+      },
+      {
+        "command": "codexUsage.refresh",
+        "title": "%command.refresh.title%"
+      },
+      {
+        "command": "codexUsage.exportCsv",
+        "title": "%command.exportCsv.title%"
+      },
+      {
+        "command": "codexUsage.account",
+        "title": "%command.setup.title%"
+      },
+      {
+        "command": "codexUsage.menu",
+        "title": "%command.menu.title%"
+      },
+      {
+        "command": "codexUsage.openDataFolder",
+        "title": "%command.openDataFolder.title%"
+      }
+    ],
+    "configuration": {
+      "title": "%config.title%",
+      "properties": {
+        "codexUsage.language": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "en",
+            "ru"
+          ],
+          "default": "auto",
+          "description": "%config.language.description%"
+        },
+        "codexUsage.showRemainingLimits": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showRemainingLimits.description%"
+        },
+        "codexUsage.showFiveHour": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showFiveHour.description%"
+        },
+        "codexUsage.showWeek": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showWeek.description%"
+        },
+        "codexUsage.showToday": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.showToday.description%"
+        },
+        "codexUsage.showResetTimer": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showResetTimer.description%"
+        },
+        "codexUsage.showWeekResetTimer": {
+          "type": "boolean",
+          "default": false,
+          "description": "%config.showWeekResetTimer.description%"
+        },
+        "codexUsage.warnAt": {
+          "type": "number",
+          "default": 80,
+          "minimum": 1,
+          "maximum": 99,
+          "description": "%config.warnAt.description%"
+        },
+        "codexUsage.critAt": {
+          "type": "number",
+          "default": 90,
+          "minimum": 1,
+          "maximum": 100,
+          "description": "%config.critAt.description%"
+        },
+        "codexUsage.notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.notifications.description%"
+        },
+        "codexUsage.notifyOnReset": {
+          "type": "boolean",
+          "default": true,
+          "description": "%config.notifyOnReset.description%"
+        },
+        "codexUsage.refreshIntervalSeconds": {
+          "type": "number",
+          "default": 30,
+          "minimum": 10,
+          "description": "%config.refreshIntervalSeconds.description%"
+        },
+        "codexUsage.csvDelimiter": {
+          "type": "string",
+          "enum": [
+            "auto",
+            ",",
+            ";",
+            "tab"
+          ],
+          "default": "auto",
+          "description": "%config.csvDelimiter.description%"
+        },
+        "codexUsage.numberGrouping": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "space",
+            "dot",
+            "comma",
+            "none"
+          ],
+          "default": "auto",
+          "enumDescriptions": [
+            "%config.numberGrouping.enum.0%",
+            "%config.numberGrouping.enum.1%",
+            "%config.numberGrouping.enum.2%",
+            "%config.numberGrouping.enum.3%",
+            "%config.numberGrouping.enum.4%"
+          ],
+          "description": "%config.numberGrouping.description%"
+        },
+        "codexUsage.clickAction": {
+          "type": "string",
+          "enum": [
+            "menu",
+            "panel"
+          ],
+          "default": "menu",
+          "enumDescriptions": [
+            "%config.clickAction.enum.0%",
+            "%config.clickAction.enum.1%"
+          ],
+          "description": "%config.clickAction.description%"
+        },
+        "codexUsage.accountLimits": {
+          "type": "boolean",
+          "scope": "application",
+          "default": true,
+          "description": "%config.accountLimits.description%"
+        }
+      }
+    }
+  },
+  "author": {
+    "name": "Andrey Kilanov",
+    "url": "https://github.com/AndreyKilanov"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AndreyKilanov/codex-usage-monitor.git"
+  },
+  "homepage": "https://github.com/AndreyKilanov/codex-usage-monitor#readme",
+  "bugs": {
+    "url": "https://github.com/AndreyKilanov/codex-usage-monitor/issues"
+  }
+}
