@@ -1,8 +1,8 @@
 {
   "name": "codex-usage-monitor",
   "displayName": "Codex Usage Monitor — Limits & Tokens",
-  "description": "Codex 5-hour and weekly limits, tokens by day, model and project, alerts and a pace forecast in the status bar. Unofficial. Русский / English.",
-  "version": "0.2.2",
+  "description": "Codex 5-hour and weekly limits, token charts by day, model and project, alerts and optional device sync via Google Drive or a shared folder. Unofficial. Русский / English.",
+  "version": "0.2.3",
   "publisher": "andreykilanov",
   "license": "MIT",
   "icon": "icon.png",

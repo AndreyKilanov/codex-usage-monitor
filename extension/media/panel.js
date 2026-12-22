@@ -363,8 +363,8 @@ $('ver').onclick = event => {
 }
 window.addEventListener('message', event => {
   if (event.data && event.data.type === 'data') {
-    drawDevices(event.data.sync)
     data = event.data.data
+    drawDevices(event.data.sync)
     draw()
   }
 })
@@ -391,33 +391,54 @@ function drawDevices(sync) {
     return b
   }
   const head = add(box, 'div')
+  head.className = 'device-tools'
   if (sync.setup) {
     button(head, sync.busy ? t.connecting : t.connect, 'connect').disabled = sync.busy
     add(box, 'div', t.privacy + ' ' + sync.name + (sync.names ? ' · ' + t.names : '')).className = 'muted'
     if (sync.error) add(box, 'div', sync.error).className = 'warn'
     return
   }
-  const select = add(head, 'select')
+  const field = add(head, 'div')
+  field.className = 'device-picker'
+  const select = add(field, 'select')
+  select.setAttribute('aria-label', data.L.devices)
   add(select, 'option', t.all).value = ''
   select.onchange = () => { picked = null; send('select', select.value) }
   button(head, sync.busy ? '…' : t.run, 'sync').disabled = sync.busy
-  const date = value => value ? new Date(value).toLocaleString() : '—'
-  add(head, 'span', t.last + ' ' + date(sync.last)).className = 'muted'
+  const date = value => {
+    if (!value) return '—'
+    const d = new Date(value)
+    const today = d.toDateString() === new Date().toDateString()
+    return d.toLocaleString(data.L.locale, {
+      ...(today ? {} : { day: '2-digit', month: 'short' }),
+      hour: '2-digit', minute: '2-digit', hour12: false,
+    })
+  }
   if (sync.error) add(box, 'div', sync.error).className = 'warn'
+  const caption = add(box, 'div')
+  caption.className = 'device-caption'
+  add(caption, 'span', t.today).className = 'label'
+  add(caption, 'span', t.last + ' · ' + date(sync.last)).className = 'muted'
   const total = sync.rows.reduce((n, d) => n + d.today, 0)
-  add(box, 'div', t.today)
   for (const d of sync.rows) {
     const local = d.id === 'local'
     const title = d.name + (local ? ' (' + t.local + ')' : '')
     if (!d.excluded) add(select, 'option', title).value = d.id
     const row = add(box, 'div')
-    add(row, 'strong', title)
+    row.className = 'device-row'
+    const info = add(row, 'div')
+    add(info, 'strong', d.name).title = title
+    add(info, 'div', (local ? t.local + ' · ' : '') + t.activity + ' ' + date(d.updated)).className = 'muted'
+    const usage = add(row, 'div')
+    usage.className = 'device-usage'
     if (!d.excluded) {
-      const bar = add(row, 'progress')
-      bar.value = d.today / (total || 1)
-      add(row, 'span', d.today.toLocaleString() + ' · ' + Math.round(100 * bar.value) + '%')
-    }
-    add(row, 'span', t.activity + ' ' + date(d.updated)).className = 'muted'
+      const share = d.today / (total || 1)
+      add(usage, 'strong', d.today.toLocaleString(data.L.locale))
+      add(usage, 'span', Math.round(100 * share) + '%')
+      const bar = add(usage, 'progress')
+      bar.value = share
+      bar.setAttribute('aria-label', title)
+    } else usage.textContent = '—'
     if (local) button(row, t.rename, 'rename')
     else button(row, d.excluded ? t.include : t.exclude, 'exclude', d.id)
   }

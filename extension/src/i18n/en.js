@@ -3,7 +3,7 @@ module.exports = {
   sync: {
     connect: 'Connect Google Drive',
     connecting: 'Connecting…',
-    privacy: 'Sync token counts, models, activity times and this device name to your private Codex Usage Monitor sheet',
+    privacy: 'Sync token counts, models and activity times to a private spreadsheet. Device name —',
     names: 'Project names included',
     conflict: 'Keep one private Codex Usage Monitor spreadsheet. Check for duplicate titles or shared access.',
     setupFailed: 'Check the Google Drive connection in Codex and Google Sheets permissions, then retry.',

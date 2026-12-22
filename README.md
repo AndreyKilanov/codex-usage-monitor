@@ -4,7 +4,7 @@
 
 <p align="center">
 Your Codex <b>5-hour</b> and <b>weekly</b> limits, tokens by <b>day, model and project</b>,<br>
-alerts and a pace forecast in the status bar of VS Code and Antigravity.
+plus optional sync across computers in VS Code and Antigravity.
 </p>
 
 <p align="center">
@@ -29,6 +29,7 @@ alerts and a pace forecast in the status bar of VS Code and Antigravity.
 | **Status bar** | 5-hour and weekly quota remaining, plus today's tokens. Yellow at 20% remaining, red at 10% by default. |
 | **Hover** | Coloured quota bars, reset countdowns, today's tokens and session count. |
 | **Menu** | Open the panel, copy a one-line summary, export CSV, refresh, open the data folder or go to the Codex account usage page. |
+| **Device sync** | Compare daily usage across computers via Google Drive or a shared folder. Filter charts and CSV by device. |
 | **Panel** | Quota gauges and token charts for today, 7 days and 30 days. Click a bar for its model, project and token breakdown. Switch between all projects and the folder open in the editor. |
 | **Token breakdown** | Cache reads, cache writes, new input and output, when Codex reports them. The recent session list shows the latest ten sessions. |
 | **Alerts and forecast** | Notifications when tracked limits cross a threshold or reset. A 5-hour pace forecast appears once there are enough measurements and the limit would run out before reset. |
@@ -47,7 +48,7 @@ There are two sources of data:
 ## Install
 
 1. Sign in with ChatGPT in the official Codex IDE extension or in Codex CLI.
-2. Download `codex-usage-monitor-<version>.vsix` from [Releases](https://github.com/AndreyKilanov/codex-usage-monitor/releases). In the editor, open **Extensions → ⋯ → Install from VSIX…**.
+2. Install from [Open VSX](https://open-vsx.org/extension/andreykilanov/codex-usage-monitor) or download `codex-usage-monitor-<version>.vsix` from [Releases](https://github.com/AndreyKilanov/codex-usage-monitor/releases). In the editor, open **Extensions → ⋯ → Install from VSIX…**.
 3. Click the **Codex** item in the status bar and choose **Open panel**. The Command Palette command is **Codex Usage: Open Panel**.
 
 ### Updates
@@ -56,15 +57,28 @@ Install the newer VSIX over the previous version. Reload the editor window if it
 
 ## Device sync (optional)
 
-Connect Google Drive in Codex on each computer using the same Google account. Click the status bar indicator and choose **Connect Google Drive** in the quick menu or panel on each device. Once connected, the menu offers **Sync now**. The extension finds your private **Codex Usage Monitor** spreadsheet or creates it and saves the settings automatically. Finish setup on the first device before connecting the next. If there are multiple matches or the sheet is shared, setup stops. Existing configurations keep working.
+Compare today's usage across computers. Each row shows the token count, share of the daily total and last activity. **All devices** counts each session once. Select a computer to filter charts and CSV exports. Account limits stay the same.
 
-Google Drive requires a local Codex App Server with direct MCP calls and Sheets read/write access. Each device owns a Codex-UUID tab. Leave those tabs unchanged. To hide your hostname, set `codexUsage.sync.deviceName` before connecting.
+<p align="center"><img src="assets/devices-en.png" width="640" alt="Daily tokens on two computers with activity times, usage shares and device controls"></p>
 
-**Shared folder option** — in User Settings set `codexUsage.sync.provider` to `folder` and set `codexUsage.sync.directory` to the absolute path of an existing shared folder on each computer. Each device replaces its own JSON snapshot under CodexUsageSync. Your file provider handles replication.
+### Connect Google Drive
 
-For folder sync turn on `codexUsage.sync.enabled`. To disconnect either provider, turn it off. Sync runs every 60 seconds (`codexUsage.sync.interval`, minimum 30) while the extension runs. The panel shows last sync and activity, lets you retry, rename this computer, exclude peers locally or select one device for charts and CSV. Account quotas remain unchanged. The combined view counts the latest copy of each session once. A failed connection keeps the last successful view in memory and retries automatically.
+1. Connect Google Drive in Codex on each computer using the same Google account. Codex App Server needs direct MCP calls and read/write access to Google Sheets.
+2. Click the **Codex** status bar item and choose **Connect Google Drive** in the quick menu or panel. The extension finds or creates a private spreadsheet named **Codex Usage Monitor**. If matching sheets are duplicated or shared, check their names and permissions before retrying.
+3. Wait for the first sync, then repeat on the next computer. Each device writes to its own tab. Leave the tabs unchanged.
 
-Snapshots contain up to 36 days of hourly token counts, models, activity times, device ID and name, hashed session and project IDs. Project folder names require `codexUsage.sync.includeProjectNames` on the sending computer for cross-device project matching. Session text, full paths and credentials are excluded. The 4 MiB limit applies before compression. Compression does not encrypt data. Keep the destination private. Disabling sync stops updates and leaves existing snapshots and provider history in place.
+<p align="center"><img src="assets/connect-en.png" width="640" alt="Connect Google Drive button with a preview of the device name and data to be synced"></p>
+
+**Sync now** refreshes the list. **Rename** changes this device's label. **Exclude** removes a device from totals on this computer and keeps its data intact. The panel shows the last sync time and adapts to narrow editor columns.
+
+### Shared folder and privacy
+
+For a shared folder, set `codexUsage.sync.provider` to `folder`, point `codexUsage.sync.directory` at an existing synchronized folder on each computer and enable `codexUsage.sync.enabled`. Your file provider replicates the JSON snapshots in `CodexUsageSync`.
+
+- Sync is off by default. While the extension runs, it checks every 60 seconds by default (`codexUsage.sync.interval`, minimum 30). On connection failure it keeps the last view in memory and retries.
+- Snapshots contain up to 36 days of hourly token counts, models, activity times, device ID and name, and hashed session and project IDs. Session text, full paths and credentials stay local.
+- Set `codexUsage.sync.deviceName` before connecting to hide your hostname. Enable `codexUsage.sync.includeProjectNames` on sending devices for cross-device project matching.
+- Keep the destination private. Snapshots are limited to 4 MiB before compression. Compression does not encrypt data. Turning off `codexUsage.sync.enabled` leaves existing snapshots and provider history in place.
 
 ## Settings
 
@@ -117,7 +131,7 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 
 # Русская версия
 
-<p align="center"><b>Codex Usage Monitor</b> показывает остаток лимитов Codex на <b>5 часов</b> и на <b>неделю</b>, а также расход токенов по <b>дням, моделям и проектам</b>. Всё это в строке состояния VS Code и Antigravity.</p>
+<p align="center"><b>Codex Usage Monitor</b> показывает остаток лимитов Codex на <b>5 часов</b> и на <b>неделю</b>, а также расход токенов по <b>дням, моделям и проектам</b>. В VS Code и Antigravity можно объединить статистику нескольких компьютеров.</p>
 
 > **Неофициальное расширение для OpenAI Codex.**
 
@@ -132,6 +146,7 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 | **Строка состояния** | Остаток 5-часового и недельного лимитов, расход токенов за сегодня. При остатке 20% индикатор становится жёлтым, при 10% — красным. |
 | **Подсказка** | Цветные шкалы, время до сброса, токены и число сессий за сегодня. |
 | **Меню** | Панель, копирование сводки, экспорт CSV, обновление, папка с данными, настройки и страница лимитов Codex. |
+| **Устройства** | Синхронизация через Google Диск или общую папку, расход по компьютерам и фильтр для графиков и CSV. |
 | **Панель** | Графики за сегодня, 7 и 30 дней. Клик по столбцу показывает разбивку за этот час или день. Переключатель позволяет смотреть все проекты или только открытую папку. |
 | **Состав токенов** | Чтение и запись кэша, новый запрос и ответ, если Codex передал эти значения. Можно открыть подробности последних десяти сессий. |
 | **Оповещения и прогноз** | Уведомления при достижении порога и сбросе лимита. Прогноз показывает, когда закончится 5-часовой лимит, если измерений достаточно и это произойдёт до сброса. |
@@ -146,18 +161,35 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 ## Установка
 
 1. Войдите через ChatGPT в официальном расширении Codex или в Codex CLI.
-2. Скачайте `codex-usage-monitor-<version>.vsix` из [релизов](https://github.com/AndreyKilanov/codex-usage-monitor/releases). В редакторе откройте **Extensions → ⋯ → Install from VSIX…**.
+2. Установите расширение из [Open VSX](https://open-vsx.org/extension/andreykilanov/codex-usage-monitor) или скачайте `codex-usage-monitor-<version>.vsix` из [релизов](https://github.com/AndreyKilanov/codex-usage-monitor/releases). В редакторе откройте **Extensions → ⋯ → Install from VSIX…**.
 3. Нажмите на индикатор **Codex** и выберите **Открыть панель**. Через палитру команд панель открывается командой **Codex Usage: открыть панель**.
 
 Для обновления установите новый VSIX поверх предыдущей версии. Перезагрузите окно редактора, если оно ещё показывает старую версию.
 
 ## Синхронизация устройств
 
-Подключите Google Диск в Codex с одним аккаунтом Google на всех компьютерах. Нажмите на индикатор в строке состояния и выберите **Подключить Google Drive** в быстром меню или панели. После подключения в меню появится **Синхронизировать**. Расширение найдёт вашу личную таблицу **Codex Usage Monitor** или создаст её. После первого подключения повторите на другом компьютере. При совпадении нескольких таблиц или общем доступе подключение остановится.
+В режиме **Все устройства** видно, сколько токенов за сегодня потратил каждый компьютер и когда он был активен. Одна и та же сессия учитывается один раз. Выберите устройство в списке, чтобы отфильтровать графики и экспорт CSV. Лимиты остаются общими для аккаунта.
 
-По умолчанию синхронизация выключена. При подключении передаются имя устройства, модели, время активности, почасовые счётчики за 36 дней и хеши идентификаторов сессий и проектов. Названия проектов передаются только при включённом `codexUsage.sync.includeProjectNames`. Чтобы скрыть имя компьютера, заранее задайте `codexUsage.sync.deviceName`. Отключить обмен можно через `codexUsage.sync.enabled`. Сохранённые данные останутся в таблице.
+<p align="center"><img src="assets/devices-ru.png" width="640" alt="Расход за сегодня, доля и время активности двух компьютеров"></p>
 
-В панели можно выбрать устройство для графиков и CSV, исключить его из общей статистики или обновить данные вручную. Для обмена через общую папку выберите `folder` в `codexUsage.sync.provider`, задайте путь в `codexUsage.sync.directory` и включите синхронизацию.
+### Подключение Google Диска
+
+1. Подключите Google Диск в Codex на обоих компьютерах через один аккаунт Google. Нужна поддержка прямых вызовов MCP и доступ к Google Таблицам на чтение и запись.
+2. Нажмите на индикатор **Codex** и выберите **Подключить Google Drive** в быстром меню или панели. Расширение найдёт или создаст личную таблицу **Codex Usage Monitor**. Если найдено несколько таблиц или включён общий доступ, проверьте названия и права доступа.
+3. Дождитесь первой синхронизации и повторите подключение на другом компьютере. Каждое устройство записывает данные на свой лист. Не меняйте эти листы вручную.
+
+<p align="center"><img src="assets/connect-ru.png" width="640" alt="Кнопка подключения Google Drive и перечень передаваемых данных"></p>
+
+Кнопка **Синхронизировать** обновляет данные вручную. **Переименовать** меняет имя текущего компьютера. **Исключить** убирает устройство из общей статистики на этом компьютере, сохраняя данные. На узкой панели расход и шкала переходят на отдельную строку.
+
+### Общая папка и приватность
+
+Для обмена через общую папку выберите `folder` в `codexUsage.sync.provider`, укажите путь к существующей синхронизируемой папке в `codexUsage.sync.directory` и включите `codexUsage.sync.enabled` на каждом компьютере.
+
+- По умолчанию обмен выключен. После подключения расширение обновляет данные каждые 60 секунд. Интервал задаёт `codexUsage.sync.interval`, минимум 30 секунд.
+- Передаются почасовые счётчики за 36 дней, модели, время активности, имя и идентификатор устройства, хеши идентификаторов сессий и проектов. Переписка, полные пути и данные авторизации остаются на компьютере.
+- Чтобы скрыть имя компьютера, заранее задайте `codexUsage.sync.deviceName`. Для сопоставления проектов на разных устройствах включите `codexUsage.sync.includeProjectNames` на отправляющих компьютерах.
+- Храните данные в личной папке или таблице. Сжатие не шифрует данные. Отключение `codexUsage.sync.enabled` оставляет ранее переданные данные в хранилище.
 
 ## Настройки
 

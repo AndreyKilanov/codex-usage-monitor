@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Compare daily token counts and shares in aligned device rows. Last activity appears under each device name, with the last sync time above the list.
+- The device selector has a rounded menu in supported editors. Narrow panels move token counts and progress bars below each name.
+- Added setup and device screenshots in English and Russian to the repository and extension guides.
+
 ## 0.2.2
 
 - Connect Google Drive or run an existing sync directly from the status bar quick menu.
