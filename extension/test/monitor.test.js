@@ -260,6 +260,12 @@ test('extension activation updates the status, alerts and renders a working pane
     const both = panels[0].messages.at(-1)
     handlers.get('message')({ data: both })
     assert.equal(both.sync.rows.length,2)
+    vscode.window.showQuickPick = async choices => {
+      assert.equal(choices[1].id, 'sync')
+      assert.equal(choices.some(item => item.id === 'connect'), false)
+      return choices[1]
+    }
+    await commands.get('codexUsage.menu')()
     assert.equal(both.data.scopes.all.today.total,260)
     await panels[0].receive({type:'device',action:'select',key:remoteId})
     assert.equal(panels[0].messages.at(-1).data.scopes.all.today.total,130)
@@ -272,7 +278,12 @@ test('extension activation updates the status, alerts and renders a working pane
     assert.equal(setup.sync.setup,true)
     handlers.get('message')({ data: setup })
     assert.equal(elements.get('devices').children[0].children[0].textContent, 'Connect Google Drive')
-    await panels[0].receive({type:'device',action:'connect'})
+    vscode.window.showQuickPick = async choices => {
+      assert.match(choices[1].label, /Connect Google Drive/)
+      assert.ok(choices[1].detail.includes(setup.sync.name))
+      return choices[1]
+    }
+    await commands.get('codexUsage.menu')()
     assert.equal(panels[0].messages.at(-1).sync.error, setup.sync.text.setupFailed)
     assert.equal(settings['sync.enabled'], false)
   } finally {

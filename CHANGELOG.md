@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.2
+
+- Connect Google Drive or run an existing sync directly from the status bar quick menu.
+
 ## 0.2.1
 
 - Connect Google Drive from the panel. Setup finds or creates a private spreadsheet and saves device settings automatically.

@@ -19,8 +19,13 @@ const clickCommand = () => (cfg('clickAction', 'menu') === 'panel' ? 'codexUsage
 function createMenu(app, actions) {
   return async function menu() {
     const summary = summaryText(app.last)
+    const setup = !cfg('sync.enabled', false) && app.sync.devices()
     const items = [
       { label: `$(graph) ${L.menuPanel}`, id: 'open' },
+      setup
+        ? { label: '$(cloud) ' + (setup.busy ? L.sync.connecting : L.sync.connect), id: 'connect',
+            detail: L.sync.privacy + ' ' + setup.name + (setup.names ? ' · ' + L.sync.names : '') }
+        : { label: '$(sync) ' + L.sync.run, id: 'sync' },
       { label: `$(copy) ${L.menuCopy}`, detail: summary, id: 'copy' },
       { label: `$(export) ${L.exportCsv}`, id: 'csv' },
       { label: `$(refresh) ${L.menuRefresh}`, id: 'refresh' },
@@ -34,6 +39,10 @@ function createMenu(app, actions) {
 
     switch (pick.id) {
       case 'open': return actions.open()
+      case 'connect':
+      case 'sync':
+        actions.open()
+        return app.sync.action({ action: pick.id })
       case 'copy':
         await vscode.env.clipboard.writeText(summary)
         return vscode.window.showInformationMessage(`${L.copied} ${summary}`)

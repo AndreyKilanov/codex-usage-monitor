@@ -56,7 +56,7 @@ Install the newer VSIX over the previous version. Reload the editor window if it
 
 ## Device sync (optional)
 
-Connect Google Drive in Codex on each computer using the same Google account. In the monitor panel click **Connect Google Drive** once per device. The extension finds your private **Codex Usage Monitor** spreadsheet or creates it and saves the settings automatically. Finish setup on the first device before connecting the next. If there are multiple matches or the sheet is shared, setup stops. Existing configurations keep working.
+Connect Google Drive in Codex on each computer using the same Google account. Click the status bar indicator and choose **Connect Google Drive** in the quick menu or panel on each device. Once connected, the menu offers **Sync now**. The extension finds your private **Codex Usage Monitor** spreadsheet or creates it and saves the settings automatically. Finish setup on the first device before connecting the next. If there are multiple matches or the sheet is shared, setup stops. Existing configurations keep working.
 
 Google Drive requires a local Codex App Server with direct MCP calls and Sheets read/write access. Each device owns a Codex-UUID tab. Leave those tabs unchanged. To hide your hostname, set `codexUsage.sync.deviceName` before connecting.
 
@@ -153,7 +153,7 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 
 ## Синхронизация устройств
 
-Подключите Google Диск в Codex с одним аккаунтом Google на всех компьютерах. В панели монитора нажмите **Подключить Google Drive**. Расширение найдёт вашу личную таблицу **Codex Usage Monitor** или создаст её. После первого подключения повторите на другом компьютере. При совпадении нескольких таблиц или общем доступе подключение остановится.
+Подключите Google Диск в Codex с одним аккаунтом Google на всех компьютерах. Нажмите на индикатор в строке состояния и выберите **Подключить Google Drive** в быстром меню или панели. После подключения в меню появится **Синхронизировать**. Расширение найдёт вашу личную таблицу **Codex Usage Monitor** или создаст её. После первого подключения повторите на другом компьютере. При совпадении нескольких таблиц или общем доступе подключение остановится.
 
 По умолчанию синхронизация выключена. При подключении передаются имя устройства, модели, время активности, почасовые счётчики за 36 дней и хеши идентификаторов сессий и проектов. Названия проектов передаются только при включённом `codexUsage.sync.includeProjectNames`. Чтобы скрыть имя компьютера, заранее задайте `codexUsage.sync.deviceName`. Отключить обмен можно через `codexUsage.sync.enabled`. Сохранённые данные останутся в таблице.
 

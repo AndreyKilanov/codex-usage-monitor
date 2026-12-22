@@ -38,7 +38,7 @@ See the [full documentation](https://github.com/AndreyKilanov/codex-usage-monito
 
 ## Device sync (optional)
 
-Connect Google Drive in Codex on each computer using the same Google account. In the monitor panel click **Connect Google Drive** once per device. The extension finds your private **Codex Usage Monitor** spreadsheet or creates it and saves the settings automatically. Finish setup on the first device before connecting the next. If there are multiple matches or the sheet is shared, setup stops. Existing configurations keep working.
+Connect Google Drive in Codex on each computer using the same Google account. Click the status bar indicator and choose **Connect Google Drive** in the quick menu or panel on each device. Once connected, the menu offers **Sync now**. The extension finds your private **Codex Usage Monitor** spreadsheet or creates it and saves the settings automatically. Finish setup on the first device before connecting the next. If there are multiple matches or the sheet is shared, setup stops. Existing configurations keep working.
 
 Google Drive requires a local Codex App Server with direct MCP calls and Sheets read/write access. Each device owns a Codex-UUID tab. Leave those tabs unchanged. To hide your hostname, set `codexUsage.sync.deviceName` before connecting.
 
