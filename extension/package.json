@@ -2,7 +2,7 @@
   "name": "codex-usage-monitor",
   "displayName": "Codex Usage Monitor — Limits & Tokens",
   "description": "Codex 5-hour and weekly limits, tokens by day, model and project, alerts and a pace forecast in the status bar. Unofficial. Русский / English.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "andreykilanov",
   "license": "MIT",
   "icon": "icon.png",
@@ -184,6 +184,54 @@
           "scope": "application",
           "default": true,
           "description": "%config.accountLimits.description%"
+        },
+        "codexUsage.sync.enabled": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": false,
+          "description": "%sync.enabled%"
+        },
+        "codexUsage.sync.provider": {
+          "type": "string",
+          "scope": "machine",
+          "default": "folder",
+          "enum": [
+            "folder",
+            "drive"
+          ],
+          "description": "%sync.provider%"
+        },
+        "codexUsage.sync.spreadsheet": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "%sync.spreadsheet%"
+        },
+        "codexUsage.sync.directory": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "%sync.directory%"
+        },
+        "codexUsage.sync.deviceName": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "%sync.deviceName%"
+        },
+        "codexUsage.sync.interval": {
+          "type": "integer",
+          "scope": "machine",
+          "default": 60,
+          "minimum": 30,
+          "maximum": 86400,
+          "description": "%sync.interval%"
+        },
+        "codexUsage.sync.includeProjectNames": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": false,
+          "description": "%sync.includeProjectNames%"
         }
       }
     }

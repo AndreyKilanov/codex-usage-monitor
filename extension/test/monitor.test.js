@@ -26,7 +26,7 @@ const vscode = {
     workspaceFolders: [],
     getConfiguration: () => ({ get: (name, fallback) => settings[name] ?? fallback }),
     onDidChangeConfiguration: handler => {
-      changeSettings = () => handler({ affectsConfiguration: key => key === "codexUsage" })
+      changeSettings = () => handler({ affectsConfiguration: key => key === "codexUsage" || key === "codexUsage.sync" })
       return { dispose() {} }
     },
   },
@@ -247,6 +247,28 @@ test('extension activation updates the status, alerts and renders a working pane
     handlers.get('message')({ data: usedMessage })
     assert.match(elements.get('rings').children[0].className, /\bwarn\b/)
     assert.equal(notifications.length, 1)
+
+    const { folder, encode } = require('../src/sync/snapshot')
+    const remoteId = require('crypto').randomUUID()
+    const { sessions } = await createRolloutReader(temp,'local')()
+    sessions[0].name = 'other'
+    await folder(temp, remoteId, encode(remoteId,'Mac',sessions,false),new AbortController().signal)
+    settings['sync.enabled'] = true
+    settings['sync.directory'] = temp
+    changeSettings()
+    for (let i=0; i<100 && panels[0].messages.at(-1).sync.busy; i++) await new Promise(resolve=>setTimeout(resolve,10))
+    const both = panels[0].messages.at(-1)
+    handlers.get('message')({ data: both })
+    assert.equal(both.sync.rows.length,2)
+    assert.equal(both.data.scopes.all.today.total,260)
+    await panels[0].receive({type:'device',action:'select',key:remoteId})
+    assert.equal(panels[0].messages.at(-1).data.scopes.all.today.total,130)
+    await panels[0].receive({type:'device',action:'exclude',key:remoteId})
+    assert.equal(panels[0].messages.at(-1).sync.selected,'')
+    assert.equal(panels[0].messages.at(-1).data.scopes.all.today.total,130)
+    settings['sync.enabled'] = false
+    changeSettings()
+    assert.equal(panels[0].messages.at(-1).sync,null)
   } finally {
     delete settings.showRemainingLimits
     for (const entry of disposables) entry.dispose()

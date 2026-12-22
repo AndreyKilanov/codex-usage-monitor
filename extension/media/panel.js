@@ -363,9 +363,57 @@ $('ver').onclick = event => {
 }
 window.addEventListener('message', event => {
   if (event.data && event.data.type === 'data') {
+    drawDevices(event.data.sync)
     data = event.data.data
     draw()
   }
 })
 setInterval(() => { if (data && !data.empty) drawLive() }, LIVE_MS)
 vscode.postMessage({ type: 'ready' })
+
+function drawDevices(sync) {
+  const box = $('devices')
+  box.classList.toggle('hidden', !sync)
+  box.replaceChildren()
+  if (!sync) return
+  const t = sync.text
+  const send = (action, key = '') => vscode.postMessage({ type: 'device', action, key })
+  const add = (parent, tag, text = '') => {
+    const node = document.createElement(tag)
+    node.textContent = text
+    parent.append(node)
+    return node
+  }
+  const button = (parent, title, action, key) => {
+    const b = add(parent, 'button', title)
+    b.className = 'btn'
+    b.onclick = () => send(action, key)
+    return b
+  }
+  const head = add(box, 'div')
+  const select = add(head, 'select')
+  add(select, 'option', t.all).value = ''
+  select.onchange = () => { picked = null; send('select', select.value) }
+  button(head, sync.busy ? '…' : t.run, 'sync').disabled = sync.busy
+  const date = value => value ? new Date(value).toLocaleString() : '—'
+  add(head, 'span', t.last + ' ' + date(sync.last)).className = 'muted'
+  if (sync.error) add(box, 'div', sync.error).className = 'warn'
+  const total = sync.rows.reduce((n, d) => n + d.today, 0)
+  add(box, 'div', t.today)
+  for (const d of sync.rows) {
+    const local = d.id === 'local'
+    const title = d.name + (local ? ' (' + t.local + ')' : '')
+    if (!d.excluded) add(select, 'option', title).value = d.id
+    const row = add(box, 'div')
+    add(row, 'strong', title)
+    if (!d.excluded) {
+      const bar = add(row, 'progress')
+      bar.value = d.today / (total || 1)
+      add(row, 'span', d.today.toLocaleString() + ' · ' + Math.round(100 * bar.value) + '%')
+    }
+    add(row, 'span', t.activity + ' ' + date(d.updated)).className = 'muted'
+    if (local) button(row, t.rename, 'rename')
+    else button(row, d.excluded ? t.include : t.exclude, 'exclude', d.id)
+  }
+  select.value = sync.selected
+}

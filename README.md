@@ -26,7 +26,7 @@ alerts and a pace forecast in the status bar of VS Code and Antigravity.
 
 | Feature | What it shows |
 | --- | --- |
-| **Status bar** | 5-hour and weekly quota remaining, plus today's local tokens. Yellow at 20% remaining, red at 10% by default. |
+| **Status bar** | 5-hour and weekly quota remaining, plus today's tokens. Yellow at 20% remaining, red at 10% by default. |
 | **Hover** | Coloured quota bars, reset countdowns, today's tokens and session count. |
 | **Menu** | Open the panel, copy a one-line summary, export CSV, refresh, open the data folder or go to the Codex account usage page. |
 | **Panel** | Quota gauges and token charts for today, 7 days and 30 days. Click a bar for its model, project and token breakdown. Switch between all projects and the folder open in the editor. |
@@ -162,3 +162,14 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 1. Посмотрите, какую папку ищет расширение. Путь указан в подсказке индикатора. Проверьте, что Codex уже сохранил в неё локальную сессию.
 2. Если токены есть, а вместо лимита отображается «—», проверьте вход в Codex и выполните **Codex Usage: обновить**.
 3. В WSL, SSH или другом удалённом окне убедитесь, что расширению видны тот же исполняемый файл Codex и тот же `CODEX_HOME`.
+
+## Device sync (optional)
+
+On each computer open **User Settings** and search for `codexUsage.sync`. Choose one destination per Codex account. Set a device name first if you prefer to keep your hostname private.
+
+- **Google Drive** — connect Google Drive in Codex on both machines. Create one private, blank Google spreadsheet. Set `codexUsage.sync.provider` to `drive` and paste the same URL into `codexUsage.sync.spreadsheet`. Requires a local Codex App Server supporting direct MCP tool calls and Sheets read/write access. No desktop Drive client is required. Each device owns a Codex-UUID tab. Leave those tabs unchanged.
+- **Folder** — choose `folder` and set `codexUsage.sync.directory` to the absolute path of an existing shared folder on each computer. Each device replaces its own JSON snapshot under CodexUsageSync. Your file provider handles replication.
+
+Turn on `codexUsage.sync.enabled` (off by default). Sync runs every 60 seconds (`codexUsage.sync.interval`, minimum 30) while the extension runs. The panel shows last sync and activity, lets you retry, rename this computer, exclude peers locally or select one device for charts and CSV. Account quotas remain unchanged. The combined view counts the latest copy of each session once. A failed connection keeps the last successful view in memory and retries automatically.
+
+Snapshots contain up to 36 days of hourly token counts, models, activity times, device ID and name, hashed session and project IDs. Project folder names require `codexUsage.sync.includeProjectNames` on the sending computer for cross-device project matching. Session text, full paths and credentials are excluded. The 4 MiB limit applies before compression. Compression does not encrypt data. Keep the destination private. Disabling sync stops updates and leaves existing snapshots and provider history in place.

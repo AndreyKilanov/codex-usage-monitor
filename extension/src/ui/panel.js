@@ -13,7 +13,7 @@ function createPanel(app) {
   function push(force = false) {
     if (!panel) return
     try {
-      const message = { type: 'data', data: app.last ? buildPayload(app.last) : emptyPayload(app.accountPending) }
+      const message = { type: 'data', sync: app.sync.devices(), data: app.last ? buildPayload(app.last) : emptyPayload(app.accountPending) }
       const text = JSON.stringify(message)
       if (!force && text === lastSent) return
       lastSent = text
@@ -47,6 +47,7 @@ function createPanel(app) {
         } catch {}
         push(true)
       }
+      if (message.type === 'device') return app.sync.action(message)
       if (message.type === 'csv') vscode.commands.executeCommand('codexUsage.exportCsv')
       if (message.type === 'setup') vscode.commands.executeCommand('codexUsage.account')
       if (message.type === 'repo') vscode.env.openExternal(vscode.Uri.parse(repoUrl()))

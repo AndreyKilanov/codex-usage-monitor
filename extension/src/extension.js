@@ -1,5 +1,6 @@
 // @ts-check
 const vscode = require('vscode')
+const { createSync } = require('./sync')
 const { cfg } = require('./settings')
 const { L, pickLocale } = require('./i18n')
 const { createAlerts } = require('./features/alerts')
@@ -24,6 +25,7 @@ function activate(context) {
   const app = { context, machineId: 'local', last: null, history: [], lastStamp: 0, lastQuota: null,
     sessions, localQuota: /** @type {import('./codex/quota').Snapshot | null} */ (null),
     account: /** @type {import('./codex/quota').Snapshot | null} */ (null), accountPending: false }
+  app.sync = createSync(app)
   const panel = createPanel(app)
   const statusBar = createStatusBar(app, { alerts: createAlerts(context), onUpdate: panel.push })
   app.render = statusBar.render
@@ -40,9 +42,8 @@ function activate(context) {
     if (disposed || localPending) return localPending
     localPending = readRollouts(localAbort.signal).then(result => {
       if (disposed) return
-      app.sessions = result.sessions
       app.localQuota = result.quota
-      app.render()
+      app.sync.update(result.sessions)
     }).catch(() => {}).finally(() => { localPending = undefined })
     return localPending
   }
@@ -104,6 +105,7 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration(event => {
       if (!event.affectsConfiguration('codexUsage')) return
       pickLocale()
+      if (event.affectsConfiguration('codexUsage.sync')) app.sync.configure()
       schedule()
       app.render()
       void refresh()
@@ -116,6 +118,7 @@ function activate(context) {
     vscode.commands.registerCommand('codexUsage.openDataFolder', openDataFolder),
     { dispose() {
       disposed = true
+      app.sync.stop()
       localAbort.abort()
       const request = accountAbort
       accountAbort = undefined

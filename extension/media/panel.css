@@ -103,3 +103,7 @@ body { font-family: var(--vscode-font-family); color: var(--fg); padding: 0 24px
 .dl { display: flex; gap: 12px; margin: 3px 0; }
 .dl span:first-child { color: var(--muted); flex: none; width: 150px; }
 .dl span:last-child { min-width: 0; overflow-wrap: anywhere; }
+
+#devices > div {display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:6px 0}
+#devices progress {width:80px; accent-color:var(--vscode-progressBar-background)}
+#devices select {max-width:100%; color:var(--vscode-dropdown-foreground);background:var(--vscode-dropdown-background);padding:4px}

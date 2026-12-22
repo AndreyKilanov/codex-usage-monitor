@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Optional device sync via a shared folder or Google Sheets through Codex MCP.
+- Device selection for charts and CSV, daily totals by device, local exclusions, rename, activity and sync diagnostics.
+
 ## 0.1.2
 
 **First public release.** Install the VSIX in Antigravity or VS Code, then open the panel from the Codex status bar item.

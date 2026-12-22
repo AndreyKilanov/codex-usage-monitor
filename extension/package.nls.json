@@ -28,5 +28,12 @@
   "config.clickAction.enum.0": "Open a small menu: panel, copy summary, export, refresh, data folder, settings, help",
   "config.clickAction.enum.1": "Open the detail panel directly",
   "config.accountLimits.description": "Refresh account limits through the local Codex App Server.",
-  "config.showRemainingLimits.description": "Show the remaining share of each quota. Disable to display the used share."
+  "config.showRemainingLimits.description": "Show the remaining share of each quota. Disable to display the used share.",
+  "sync.enabled": "Enable device sync. Only use private storage.",
+  "sync.provider": "Shared folder or Google Drive via Codex MCP.",
+  "sync.spreadsheet": "URL of a dedicated private Google Sheet. Connect Google Drive in Codex first.",
+  "sync.directory": "Absolute path to an existing shared folder.",
+  "sync.deviceName": "Device label. Defaults to hostname.",
+  "sync.interval": "Seconds between sync attempts.",
+  "sync.includeProjectNames": "Include project folder names in snapshots."
 }
