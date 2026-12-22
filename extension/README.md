@@ -1,28 +1,37 @@
-# Codex Usage Monitor
+<p align="center"><img src="https://raw.githubusercontent.com/AndreyKilanov/codex-usage-monitor/main/extension/icon.png" width="96" alt="Codex Usage Monitor"></p>
 
-Расширение для Antigravity и VS Code показывает лимиты OpenAI Codex и расход токенов в строке состояния. Панель содержит графики за сутки, 7 и 30 дней, разбивку по моделям и проектам, последние сессии и экспорт CSV.
+<h1 align="center">Codex Usage Monitor</h1>
 
-## Установка и проверка
+<p align="center">
+Your Codex <b>5-hour</b> and <b>weekly</b> limits, tokens by <b>day, model and project</b>,<br>
+alerts and a pace forecast in the status bar of VS Code and Antigravity.
+</p>
 
-1. Войдите в ChatGPT в официальном расширении Codex или CLI Codex.
-2. Скачайте VSIX из [GitHub Releases](https://github.com/AndreyKilanov/codex-usage-monitor/releases/latest) и установите через **Extensions → Install from VSIX…**.
-3. Нажмите на индикатор **Codex** и выберите **Открыть панель**. Через палитру команд панель открывается командой **Codex Usage: Открыть панель**.
+<p align="center"><img src="https://raw.githubusercontent.com/AndreyKilanov/codex-usage-monitor/main/assets/statusbar.png" width="700" alt="Status bar item and quota tooltip"></p>
+<p align="center"><sub>The status bar item and its hover tooltip.</sub></p>
 
-По умолчанию индикатор, подсказка и панель показывают остаток лимита. Установите `codexUsage.showRemainingLimits` в `false`, чтобы видеть израсходованную долю. При стандартных порогах жёлтый цвет появляется при остатке 20% и меньше, красный — при 10% и меньше. Настройки `codexUsage.warnAt` и `codexUsage.critAt` задаются в процентах использованного лимита. Прогноз появляется при достаточном количестве измерений.
+<p align="center"><img src="https://raw.githubusercontent.com/AndreyKilanov/codex-usage-monitor/main/assets/panel-dark.png" width="640" alt="Codex usage panel in a dark theme"></p>
+<p align="center"><sub>The panel follows your editor theme. Previews use sample data.</sub></p>
 
-## Источники данных
+> **Unofficial extension for OpenAI Codex.**
 
-Лимиты обновляются раз в две минуты через [Codex App Server](https://learn.chatgpt.com/docs/app-server). Он использует существующий вход в Codex. Если App Server недоступен, расширение может показать свежий снимок лимитов из локальной сессии и указывает его источник. Настройка `codexUsage.accountLimits` отключает запросы к App Server.
+## What you get
 
-Токены берутся из журналов `sessions` и `archived_sessions` в `CODEX_HOME` (обычно `~/.codex`). Это статистика локальных сессий, привязанных к рабочей папке сессии. Расширение хранит агрегаты в памяти и не выгружает журналы. Числа могут отличаться от статистики аккаунта, которая включает работу на других устройствах.
+| Feature | What it shows |
+| --- | --- |
+| **Status bar and hover** | 5-hour and weekly quota remaining, reset countdowns and today's local tokens. Yellow at 20% remaining and red at 10% by default. |
+| **Panel** | Token charts for today, 7 days and 30 days. Click a bar for its breakdown, or switch between all projects and the open folder. |
+| **Token breakdown** | Cache reads, cache writes, new input and output, plus the ten most recent sessions. |
+| **Alerts and forecast** | Threshold and reset notifications, with a 5-hour forecast when there are enough readings. |
+| **CSV export** | Daily totals by model or project, or a long table of daily breakdowns. |
+| **Languages** | English and Russian. |
 
-## Сборка
+<p align="center"><img src="https://raw.githubusercontent.com/AndreyKilanov/codex-usage-monitor/main/assets/panel-light.png" width="640" alt="Codex usage panel in a light theme"></p>
 
-```sh
-npm test
-npm run typecheck
-```
+## Setup
 
-Для сборки VSIX запустите `npx @vscode/vsce package --no-dependencies` из каталога `extension`. Скрипт `npm run build` использует Bash, Python 3 и zip.
+Sign in with ChatGPT in the official Codex IDE extension or in Codex CLI. Open **Codex Usage: Open Panel** from the Command Palette, or click the **Codex** status bar item and choose **Open panel**.
 
-Лицензия MIT. © 2026 Andrey Kilanov.
+The extension reads local Codex session counters for token totals. Account limits are refreshed using your existing Codex sign-in through Codex App Server. Set `codexUsage.showRemainingLimits` to `false` to show the quota used.
+
+See the [full documentation](https://github.com/AndreyKilanov/codex-usage-monitor#readme) and [русскую версию](https://github.com/AndreyKilanov/codex-usage-monitor#русская-версия).
