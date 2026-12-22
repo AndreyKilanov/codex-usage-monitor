@@ -1,7 +1,7 @@
 {
   "name": "codex-usage-monitor",
-  "displayName": "Codex Usage Monitor",
-  "description": "Codex account limits and local token usage by day, model and project. Unofficial. Русский / English.",
+  "displayName": "Codex Usage Monitor — Limits & Tokens",
+  "description": "Codex 5-hour and weekly limits, tokens by day, model and project, alerts and a pace forecast in the status bar. Unofficial. Русский / English.",
   "version": "0.1.2",
   "publisher": "andreykilanov",
   "license": "MIT",
