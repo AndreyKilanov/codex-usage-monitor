@@ -6,13 +6,14 @@ const { cfg } = require('../settings')
 const { L } = require('../i18n')
 const { findCodex } = require('../codex/executable')
 const { encode, merge, folder } = require('./snapshot')
-const { drive } = require('./drive')
+const { drive, withDrive, discover } = require('./drive')
 
 function createSync(app) {
   const store = app.context.globalState
   const id = store.get('sync.uuid') || randomUUID()
   if (!store.get('sync.uuid')) void store.update('sync.uuid', id)
   let excluded = store.get('sync.excluded', [])
+  let connecting, disposed = false
   let local = [], peers = [], selected = '', timer, active, last = 0, error = '', ready = false
   const name = () => String(cfg('sync.deviceName', '') || hostname()).replace(/[\x00-\x1f\\/]/g, '-').trim().slice(0,64) || id
   const enabled = () => cfg('sync.enabled', false)
@@ -21,7 +22,7 @@ function createSync(app) {
     app.render()
   }
   function devices() {
-    if (!enabled()) return null
+    if (!enabled()) return { setup: true, text: L.sync, busy: !!connecting, error, name: name(), names: cfg('sync.includeProjectNames', false) }
     const list = [{ id: 'local', name: name(), sessions: local }, ...peers]
     const today = new Date().setHours(0,0,0,0)
     const totals = new Map()
@@ -78,7 +79,28 @@ function createSync(app) {
     timer = setInterval(run, Math.min(86400, Math.max(30, Number(cfg('sync.interval', 60)) || 60)) * 1000)
     void run()
   }
+  async function connect() {
+    if (connecting || enabled() || disposed) return
+    const request = new AbortController()
+    connecting = request
+    error = ''
+    render()
+    try {
+      const sheet = await withDrive(findCodex(), request.signal, discover)
+      const config = vscode.workspace.getConfiguration('codexUsage')
+      for (const [key, value] of [['spreadsheet', sheet], ['provider', 'drive'], ['enabled', true]]) {
+        if (disposed || enabled()) return
+        await config.update('sync.' + key, value, vscode.ConfigurationTarget.Global)
+      }
+    } catch (e) {
+      error = ['ambiguous', 'unsafe'].includes(e.message) ? L.sync.conflict : L.sync.setupFailed
+    } finally {
+      connecting = undefined
+      if (!disposed) render()
+    }
+  }
   async function action({ action, key }) {
+    if (action === 'connect') return connect()
     if (!enabled()) return
     if (action === 'sync') return run()
     if (action === 'rename') {
@@ -99,6 +121,6 @@ function createSync(app) {
     if (!ready) { ready = true; configure() }
     else render()
   }
-  return { update, configure, stop, action, devices }
+  return { update, configure, stop() { disposed = true; connecting?.abort(); stop() }, action, devices }
 }
 module.exports = { createSync }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Connect Google Drive from the panel. Setup finds or creates a private spreadsheet and saves device settings automatically.
+
 ## 0.2.0
 
 - Optional device sync via a shared folder or Google Sheets through Codex MCP.

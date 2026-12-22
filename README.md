@@ -54,6 +54,18 @@ There are two sources of data:
 
 Install the newer VSIX over the previous version. Reload the editor window if it still shows the old version.
 
+## Device sync (optional)
+
+Connect Google Drive in Codex on each computer using the same Google account. In the monitor panel click **Connect Google Drive** once per device. The extension finds your private **Codex Usage Monitor** spreadsheet or creates it and saves the settings automatically. Finish setup on the first device before connecting the next. If there are multiple matches or the sheet is shared, setup stops. Existing configurations keep working.
+
+Google Drive requires a local Codex App Server with direct MCP calls and Sheets read/write access. Each device owns a Codex-UUID tab. Leave those tabs unchanged. To hide your hostname, set `codexUsage.sync.deviceName` before connecting.
+
+**Shared folder option** — in User Settings set `codexUsage.sync.provider` to `folder` and set `codexUsage.sync.directory` to the absolute path of an existing shared folder on each computer. Each device replaces its own JSON snapshot under CodexUsageSync. Your file provider handles replication.
+
+For folder sync turn on `codexUsage.sync.enabled`. To disconnect either provider, turn it off. Sync runs every 60 seconds (`codexUsage.sync.interval`, minimum 30) while the extension runs. The panel shows last sync and activity, lets you retry, rename this computer, exclude peers locally or select one device for charts and CSV. Account quotas remain unchanged. The combined view counts the latest copy of each session once. A failed connection keeps the last successful view in memory and retries automatically.
+
+Snapshots contain up to 36 days of hourly token counts, models, activity times, device ID and name, hashed session and project IDs. Project folder names require `codexUsage.sync.includeProjectNames` on the sending computer for cross-device project matching. Session text, full paths and credentials are excluded. The 4 MiB limit applies before compression. Compression does not encrypt data. Keep the destination private. Disabling sync stops updates and leaves existing snapshots and provider history in place.
+
 ## Settings
 
 | Setting | Default | What it does |
@@ -74,7 +86,7 @@ Commands: **Codex Usage: Open Panel**, **Refresh**, **Export CSV**, **Open data 
 
 ## Good to know
 
-- **Quotas are account-wide.** Token counts cover sessions recorded on the machine where the extension runs.
+- **Quotas are account-wide.** Token counts cover the selected devices.
 - Large token totals often come from cache reads. Use the quota percentages to see how much of a limit remains.
 - Each project is identified by its session's working folder. Same-named folders are distinguished by their parent folder or a short identifier.
 - A token category with zero usage is hidden. Some versions of Codex record cache writes as zero.
@@ -139,6 +151,14 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 
 Для обновления установите новый VSIX поверх предыдущей версии. Перезагрузите окно редактора, если оно ещё показывает старую версию.
 
+## Синхронизация устройств
+
+Подключите Google Диск в Codex с одним аккаунтом Google на всех компьютерах. В панели монитора нажмите **Подключить Google Drive**. Расширение найдёт вашу личную таблицу **Codex Usage Monitor** или создаст её. После первого подключения повторите на другом компьютере. При совпадении нескольких таблиц или общем доступе подключение остановится.
+
+По умолчанию синхронизация выключена. При подключении передаются имя устройства, модели, время активности, почасовые счётчики за 36 дней и хеши идентификаторов сессий и проектов. Названия проектов передаются только при включённом `codexUsage.sync.includeProjectNames`. Чтобы скрыть имя компьютера, заранее задайте `codexUsage.sync.deviceName`. Отключить обмен можно через `codexUsage.sync.enabled`. Сохранённые данные останутся в таблице.
+
+В панели можно выбрать устройство для графиков и CSV, исключить его из общей статистики или обновить данные вручную. Для обмена через общую папку выберите `folder` в `codexUsage.sync.provider`, задайте путь в `codexUsage.sync.directory` и включите синхронизацию.
+
 ## Настройки
 
 | Настройка | По умолчанию | Что делает |
@@ -152,7 +172,7 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 
 ## Что важно знать
 
-- Лимиты относятся ко всему аккаунту. Токены считаются по локальным сессиям на машине, где работает расширение.
+- Лимиты относятся ко всему аккаунту. Расход токенов зависит от выбранных устройств.
 - Чтение кэша входит в общий расход токенов. Остаток лимита смотрите по процентам.
 - Проект определяется по рабочей папке сессии. Одноимённые папки различаются по имени родительской папки или короткому идентификатору.
 - Категории с нулевым расходом скрыты. Если Codex вернул ноль токенов записи в кэш, эта строка не появится.
@@ -162,14 +182,3 @@ The Bash build uses Python 3 and zip and writes `dist/codex-usage-monitor-<versi
 1. Посмотрите, какую папку ищет расширение. Путь указан в подсказке индикатора. Проверьте, что Codex уже сохранил в неё локальную сессию.
 2. Если токены есть, а вместо лимита отображается «—», проверьте вход в Codex и выполните **Codex Usage: обновить**.
 3. В WSL, SSH или другом удалённом окне убедитесь, что расширению видны тот же исполняемый файл Codex и тот же `CODEX_HOME`.
-
-## Device sync (optional)
-
-On each computer open **User Settings** and search for `codexUsage.sync`. Choose one destination per Codex account. Set a device name first if you prefer to keep your hostname private.
-
-- **Google Drive** — connect Google Drive in Codex on both machines. Create one private, blank Google spreadsheet. Set `codexUsage.sync.provider` to `drive` and paste the same URL into `codexUsage.sync.spreadsheet`. Requires a local Codex App Server supporting direct MCP tool calls and Sheets read/write access. No desktop Drive client is required. Each device owns a Codex-UUID tab. Leave those tabs unchanged.
-- **Folder** — choose `folder` and set `codexUsage.sync.directory` to the absolute path of an existing shared folder on each computer. Each device replaces its own JSON snapshot under CodexUsageSync. Your file provider handles replication.
-
-Turn on `codexUsage.sync.enabled` (off by default). Sync runs every 60 seconds (`codexUsage.sync.interval`, minimum 30) while the extension runs. The panel shows last sync and activity, lets you retry, rename this computer, exclude peers locally or select one device for charts and CSV. Account quotas remain unchanged. The combined view counts the latest copy of each session once. A failed connection keeps the last successful view in memory and retries automatically.
-
-Snapshots contain up to 36 days of hourly token counts, models, activity times, device ID and name, hashed session and project IDs. Project folder names require `codexUsage.sync.includeProjectNames` on the sending computer for cross-device project matching. Session text, full paths and credentials are excluded. The 4 MiB limit applies before compression. Compression does not encrypt data. Keep the destination private. Disabling sync stops updates and leaves existing snapshots and provider history in place.

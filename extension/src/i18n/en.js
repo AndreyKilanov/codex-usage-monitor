@@ -1,6 +1,12 @@
 // @ts-check
 module.exports = {
   sync: {
+    connect: 'Connect Google Drive',
+    connecting: 'Connecting…',
+    privacy: 'Sync token counts, models, activity times and this device name to your private Codex Usage Monitor sheet',
+    names: 'Project names included',
+    conflict: 'Keep one private Codex Usage Monitor spreadsheet. Check for duplicate titles or shared access.',
+    setupFailed: 'Check the Google Drive connection in Codex and Google Sheets permissions, then retry.',
     all: "All devices",
     run: "Sync now",
     last: "Last sync",

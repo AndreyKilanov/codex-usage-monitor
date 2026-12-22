@@ -391,6 +391,12 @@ function drawDevices(sync) {
     return b
   }
   const head = add(box, 'div')
+  if (sync.setup) {
+    button(head, sync.busy ? t.connecting : t.connect, 'connect').disabled = sync.busy
+    add(box, 'div', t.privacy + ' ' + sync.name + (sync.names ? ' · ' + t.names : '')).className = 'muted'
+    if (sync.error) add(box, 'div', sync.error).className = 'warn'
+    return
+  }
   const select = add(head, 'select')
   add(select, 'option', t.all).value = ''
   select.onchange = () => { picked = null; send('select', select.value) }

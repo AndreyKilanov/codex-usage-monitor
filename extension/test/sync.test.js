@@ -5,7 +5,7 @@ const os = require('node:os')
 const path = require('node:path')
 const { randomUUID } = require('node:crypto')
 const { encode, decode, merge, folder } = require('../src/sync/snapshot')
-const { sheets } = require('../src/sync/drive')
+const { sheets, discover } = require('../src/sync/drive')
 const a = randomUUID(), b = randomUUID()
 const now = Date.now(), h = Math.floor(now / 3600000) * 3600000
 function row(name, n) {
@@ -69,4 +69,37 @@ test('Drive keeps one tab per device and skips identical writes', async () => {
   rows.get('Codex-'+b)[1]=['broken']
   assert.equal((await sheets(call,a,one)).invalid,1)
   await assert.rejects(sheets(async()=>{throw Error('offline')},a,one))
+})
+
+test('one-click setup reuses a private spreadsheet or creates one on an empty search', async () => {
+  const title = 'Codex Usage Monitor', mime_type = 'application/vnd.google-apps.spreadsheet'
+  const file = { id: a, title, mime_type, shared: false }
+  for (const results of [[file], []]) {
+    const calls = []
+    const id = await discover(async (tool, args) => {
+      calls.push(tool)
+      if (tool === 'search') {
+        assert.match(args.special_filter_query_str, /'me' in owners/)
+        return { results }
+      }
+      if (tool === 'create_file') {
+        assert.deepEqual(args, {title, mime_type})
+        return { fileId: a }
+      }
+      assert.equal(args.spreadsheet_id, a)
+      return { spreadsheetId: a }
+    })
+    assert.equal(id,a)
+    assert.deepEqual(calls, ['search', ...(results.length ? [] : ['create_file']), 'get_spreadsheet_metadata'])
+  }
+})
+
+test('setup stops on shared, ambiguous, incomplete or failed searches', async () => {
+  for (const response of [{ results:[{},{}] }, { results:[], next_page_token:'more' },
+    { results:[{ id:a, title:'Codex Usage Monitor', mime_type:'application/vnd.google-apps.spreadsheet', shared:true }] }, {}]) {
+    const calls = []
+    await assert.rejects(discover(async tool => { calls.push(tool); return response }))
+    assert.deepEqual(calls,['search'])
+  }
+  await assert.rejects(discover(async () => { throw Error('offline') }), /offline/)
 })

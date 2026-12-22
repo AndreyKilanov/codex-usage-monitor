@@ -212,7 +212,7 @@ test('extension activation updates the status, alerts and renders a working pane
       textContent = ''
       style = {}
       classList = { toggle() {}, add() {}, remove() {} }
-      append() {}
+      append(node) { (this.children ||= []).push(node) }
       appendChild() {}
       replaceChildren(...children) { this.children = children }
       setAttribute() {}
@@ -268,7 +268,13 @@ test('extension activation updates the status, alerts and renders a working pane
     assert.equal(panels[0].messages.at(-1).data.scopes.all.today.total,130)
     settings['sync.enabled'] = false
     changeSettings()
-    assert.equal(panels[0].messages.at(-1).sync,null)
+    const setup = panels[0].messages.at(-1)
+    assert.equal(setup.sync.setup,true)
+    handlers.get('message')({ data: setup })
+    assert.equal(elements.get('devices').children[0].children[0].textContent, 'Connect Google Drive')
+    await panels[0].receive({type:'device',action:'connect'})
+    assert.equal(panels[0].messages.at(-1).sync.error, setup.sync.text.setupFailed)
+    assert.equal(settings['sync.enabled'], false)
   } finally {
     delete settings.showRemainingLimits
     for (const entry of disposables) entry.dispose()

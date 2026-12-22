@@ -7,6 +7,35 @@ const { decode, digest, validId, limit } = require('./snapshot')
 async function drive(executable, url, id, raw, signal) {
   const match = /^(?:https:\/\/docs\.google\.com\/spreadsheets\/d\/)?([\w-]{15,})(?:\/.*)?$/.exec(url)
   if (!match || !executable) throw Error('Codex / sync.spreadsheet')
+  return withDrive(executable, signal, call => sheets((tool, args) =>
+    call(tool, { spreadsheet_id: match[1], ...args }), id, raw))
+}
+
+async function discover(call) {
+  const title = 'Codex Usage Monitor'
+  const mime_type = 'application/vnd.google-apps.spreadsheet'
+  const { results, next_page_token } = await call('search', {
+    special_filter_query_str: "name = 'Codex Usage Monitor' and mimeType = 'application/vnd.google-apps.spreadsheet' and 'me' in owners and trashed = false",
+    item_type: 'document', topn: 2, best_effort_fetch: false,
+  })
+  if (!Array.isArray(results) || results.length > 1 || next_page_token) throw Error('ambiguous')
+  let id
+  if (results.length) {
+    const file = results[0]
+    if (file.title !== title || file.mime_type !== mime_type || file.shared !== false) throw Error('unsafe')
+    id = file.id
+  } else {
+    const created = await call('create_file', { title, mime_type })
+    id = created.fileId
+  }
+  if (typeof id !== 'string' || !/^[\w-]{15,}$/.test(id)) throw Error('Codex MCP')
+  const metadata = await call('get_spreadsheet_metadata', { spreadsheet_id: id })
+  if (metadata.spreadsheetId !== id) throw Error('Codex MCP')
+  return id
+}
+
+async function withDrive(executable, signal, operation) {
+  if (!executable) throw Error('Codex MCP')
   const child = spawn(executable, ['app-server'], {
     cwd: path.dirname(executable), windowsHide: true, stdio: ['pipe','pipe','ignore'],
   })
@@ -49,14 +78,14 @@ async function drive(executable, url, id, raw, signal) {
     })
   }
   try {
-    await request('initialize', { clientInfo: { name: 'usage_monitor', version: '0.2.0' }, capabilities: { experimentalApi: true } })
+    await request('initialize', { clientInfo: { name: 'usage_monitor', version: require('../../package.json').version }, capabilities: { experimentalApi: true } })
     send({ method: 'initialized', params: {} })
     const { thread } = await request('thread/start', { ephemeral: true })
-    return await sheets(async (tool, args) => {
+    return await operation(async (tool, args) => {
       const result = await request('mcpServer/tool/call', { threadId: thread.id, server: 'codex_apps',
-        tool: 'google_drive.' + tool, arguments: { spreadsheet_id: match[1], ...args } })
+        tool: 'google_drive.' + tool, arguments: args })
       return result.structuredContent ?? JSON.parse(result.content[0].text)
-    }, id, raw)
+    })
   } finally {
     clearTimeout(timer)
     signal.removeEventListener('abort', stop)
@@ -101,4 +130,4 @@ async function sheets(call, id, raw) {
   return { peers, invalid }
 }
 
-module.exports = { drive, sheets }
+module.exports = { drive, sheets, withDrive, discover }
